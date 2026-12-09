@@ -58,3 +58,34 @@ independent holdout. The 5% lift rows were not rerun in this diagnostic sweep.
 
 Sampling variation matters with 100 runs. The rates above describe these simulated
 panels; they do not establish the exact false-positive rate at any history length.
+
+## 2026-12-09: cross review fixes
+
+The review reproduced invalid results from infinite outcomes, invalid confidence
+levels and a zero test-period counterfactual. The analyzer now rejects those inputs,
+normalizes calendar dates, verifies a balanced consecutive daily panel and rejects
+duplicate treated regions. Inputs are copied rather than mutated. Date parsing is
+performed once per unique input date for repeated simulation runs.
+
+Placebo horizons can no longer be shortened silently when history is insufficient.
+Design windows start late enough to support the requested test horizon. Simulator
+settings are validated, including a nonzero injected effect whose cutoff falls
+outside the generated dates. JSON includes the actual alpha and t degrees of freedom
+for consumers such as budget-optimizer.
+
+The new regressions were observed failing before implementation. The final suite
+has 76 passing tests, and the companion project's independent reviewer checked date
+handling, horizon boundaries and JSON metadata. The inference formula and simulator
+for valid inputs were retained. The 180-day calibration limitation remains open.
+
+An exploratory spatial-placebo comparison was not adopted. Its small run count and
+additional exchangeability assumptions do not justify replacing the temporal method
+or claiming the calibration problem is solved.
+
+CI now scans complete Git history with the pinned, checksum-verified gitleaks 8.30.1
+binary, including initial pushes with no meaningful prior commit in the event.
+
+The complete 11-scenario validation was rerun with 200 experiments per row and
+seed 1 on the final implementation. Every displayed table row matches the README,
+including 11% false positives and 89% interval coverage for 180 days of history.
+The seed-7 CLI example was refreshed from its actual output on this environment.
